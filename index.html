@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Speaking Test</title>
+<meta name="claude:search" content="Soal ujian bahasa Inggris materi speaking berisi 40 pilihan ganda dengan pembahasan langsung dan 24 soal essay. Siswa memilih jawaban, melihat skor, menulis essay, lalu menyalin jawabannya. Tampilan kartu berwarna.">
+<style>
+:root{--bg:#f4f2ff;--card:#fff;--ink:#1f1b3a;--mut:#6b6789;--line:#e4e0f5}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(120deg,#5b3df5,#d9359a 55%,#ff8a3d);color:#fff;padding:36px 0 30px}
+header h1{margin:0;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.15}
+header p{margin:8px 0 18px}
+.ident{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ident input{width:100%;padding:12px 14px;border:0;border-radius:12px;font:inherit;background:#fff;color:#1f1b3a}
+</style>
+<header><div class="wrap">
+<h1>English Speaking Test</h1>
+<p>Bagian A: 40 soal pilihan ganda (pembahasan langsung muncul). Bagian B: 24 soal essay.</p>
+<div class="ident">
+<input id="nama" aria-label="Nama" placeholder="Nama lengkap">
+<input id="kelas" aria-label="Kelas" placeholder="Kelas">
+</div>
+</div></header>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 0}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;font-size:.9rem}
+.track{height:8px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#5b3df5,#d9359a);transition:width .3s}
+</style>
+<div class="bar"><div class="wrap">
+<div class="stats"><span id="sDone">Terjawab 0/40</span><span id="sRight">Benar 0</span><span id="sScore">Nilai 0</span></div>
+<div class="track"><div id="fill"></div></div>
+</div></div>
+<style>
+h2{margin:30px 0 14px;font-size:1.3rem}
+.q{--c:#5b3df5;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:18px;margin-bottom:18px;box-shadow:0 6px 18px #2b1a7a12}
+.c0{--c:#5b3df5}.c1{--c:#c81e82}.c2{--c:#0f766e}.c3{--c:#c2560c}.c4{--c:#1d6fd8}.c5{--c:#8a2be2}
+.num{display:inline-block;background:var(--c);color:#fff;border-radius:99px;padding:2px 12px;font-weight:700;font-size:.85rem}
+.q p.t{margin:10px 0 12px;font-weight:600;white-space:pre-line}
+.opt{display:flex;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:#faf9ff;border:2px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer}
+.opt b{color:var(--c)}
+.opt:not(:disabled):hover,.opt:focus-visible{border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.ok{background:#dcfce7;border-color:#16a34a}.opt.no{background:#fee2e2;border-color:#dc2626}
+.exp{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff7d6;border-left:5px solid #f2b600}
+textarea{width:100%;min-height:100px;padding:12px;border:2px solid var(--line);border-radius:12px;font:inherit;color:inherit;resize:vertical}
+textarea:focus{outline:0;border-color:var(--c)}
+</style>
+<main class="wrap">
+<h2>A. Pilihan Ganda — Choose the best answer</h2>
+<div id="mc"></div>
+<h2>B. Essay — Answer in complete English sentences</h2>
+<div id="es"></div>
+<style>
+.end{text-align:center;background:linear-gradient(120deg,#0f766e,#1d6fd8,#5b3df5);color:#fff;border-radius:20px;padding:22px 16px;margin:26px 0 40px}
+.end button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:11px 20px;margin:6px;cursor:pointer;background:#fff;color:#1f1b3a}
+#out{margin-top:12px;background:#fff;color:#1f1b3a}
+</style>
+<section class="end">
+<h2 style="margin-top:0">Selesai?</h2>
+<p id="result">Jawab semua soal, lalu salin hasilmu dan kirim ke guru.</p>
+<button id="copy">Salin Jawaban</button><button id="reset">Ulangi Ujian</button>
+<p id="msg" role="status"></p>
+<textarea id="out" hidden readonly aria-label="Hasil jawaban"></textarea>
+</section>
+</main>
+<script>
+// Tiap baris: [soal, jawaban benar, salah, salah, salah, pembahasan]. 5 baris per kelompok.
+const G=[
+[
+["You meet a new colleague at a conference. Which introduction is the most professional?","Allow me to introduce myself. I'm Rina, and I specialize in digital marketing.","Hey, I'm Rina. What's up?","Me Rina. Marketing is my job.","You don't know me? I'm Rina.","“Allow me to introduce myself” adalah pembuka formal, lalu diikuti nama dan bidang keahlian."],
+["A: \"It's a pleasure to meet you.\"\nB: \"...\"","The pleasure is mine.","Never mind.","You're welcome.","So do I.","“The pleasure is mine” adalah balasan sopan yang berarti saya juga senang bertemu Anda."],
+["You want to introduce your manager to a client. You say: \"...\"","Mr. Tan, I'd like you to meet Ms. Dewi, our project manager.","Mr. Tan, this person works here.","Ms. Dewi, who are you to Mr. Tan?","Mr. Tan, meet with me Dewi manager.","“I'd like you to meet ...” dipakai untuk memperkenalkan orang lain secara formal."],
+["\"I have a strong background in finance.\" The phrase \"a strong background in\" means ...","solid education or experience in","a great interest in starting to learn","a nice view behind","a problem with","“Background” di sini berarti latar belakang pendidikan atau pengalaman."],
+["Which sentence best ends a formal self-introduction?","I look forward to working with all of you.","That's it, bye.","I am looking forward to work with you.","Okay, enough about me, whatever.","“Look forward to” diikuti kata kerja -ing: look forward to working."]
+],
+[
+["My father ... to the office by train every day.","goes","go","going","is go","Kebiasaan (every day) memakai simple present. Subjek tunggal (my father) mendapat akhiran -es."],
+["A: \"... your sister speak Japanese?\"\nB: \"Yes, she does.\"","Does","Do","Is","Has","Pertanyaan simple present untuk he/she/it memakai “Does” + kata kerja dasar."],
+["Water ... at 100 degrees Celsius at sea level.","boils","boil","is boil","boiled","Fakta umum memakai simple present; “water” dianggap tunggal."],
+["They ... coffee in the evening.","don't drink","doesn't drink","aren't drink","not drinking","Kalimat negatif untuk I/you/we/they: don't + kata kerja dasar."],
+["A: \"How often do you exercise?\"\nB: \"...\"","I usually exercise twice a week.","I am exercise now.","I exercised yesterday only.","I will exercising.","“How often” menanyakan frekuensi, dijawab dengan usually, twice a week, dan sebagainya."]
+],
+[
+["We ... a great movie last night.","watched","watch","have watched","are watching","“Last night” menunjukkan waktu lampau yang sudah selesai, jadi memakai kata kerja bentuk kedua."],
+["A: \"Where did you go last holiday?\"\nB: \"...\"","I went to Bali with my family.","I go to Bali with my family.","I have gone to Bali tomorrow.","I going to Bali.","Pertanyaan dengan “did” dijawab dengan simple past: go menjadi went."],
+["She ... breakfast this morning, so she was hungry at ten.","didn't have","didn't had","doesn't have","wasn't have","Kalimat negatif lampau: didn't + kata kerja dasar (have)."],
+["... you at home when I called yesterday?","Were","Did","Was","Are","“At home” bukan kata kerja, jadi memakai to be lampau. Subjek “you” memakai “were”."],
+["He ... his keys and couldn't open the door.","lost","losed","loses","was lose","Lose termasuk kata kerja tak beraturan: lose – lost – lost."]
+],
+[
+["Please be quiet. The baby ... .","is sleeping","sleeps","slept","sleeping","Kejadian yang sedang berlangsung saat bicara: is/am/are + verb-ing."],
+["A: \"What are you doing?\"\nB: \"...\"","I'm preparing my presentation.","I prepare presentations every Monday.","I prepared it last week.","I preparing my presentation.","Pertanyaan “What are you doing?” dijawab dengan present continuous lengkap dengan to be (I'm)."],
+["Look! The children ... in the rain.","are playing","is playing","plays","played","“Look!” menandai aksi yang sedang terjadi. “Children” jamak, jadi memakai “are”."],
+["I can't talk right now because I ... .","am driving","drive","am drive","was drive","“Right now” memakai am + verb-ing."],
+["Which sentence talks about a fixed future plan?","We are meeting the client at 9 a.m. tomorrow.","We met the client at 9 a.m.","We meet clients politely.","We have met the client.","Present continuous dengan keterangan waktu mendatang menyatakan rencana yang sudah dipastikan."]
+],
+[
+["I ... my homework, so I can play now.","have finished","has finished","am finishing","finish","Aksi sudah selesai dan hasilnya terasa sekarang: have/has + verb ketiga. Subjek “I” memakai have."],
+["A: \"Have you ever visited Japan?\"\nB: \"...\"","No, I haven't. But I'd love to.","No, I didn't have.","No, I am not.","No, I don't visited.","Pertanyaan “Have you ever ...?” dijawab dengan have / haven't."],
+["She has worked here ... 2020.","since","for","from","during","“Since” diikuti titik awal waktu; “for” diikuti lama waktu."],
+["They haven't arrived ... .","yet","already","ago","yesterday","“Yet” dipakai di akhir kalimat negatif, artinya belum."],
+["My brother ... just ... lunch.","has / eaten","have / eaten","has / ate","is / eaten","Subjek tunggal memakai “has”, diikuti verb ketiga “eaten”."]
+],
+[
+["This bridge ... in 1990.","was built","built","is building","has build","Passive lampau: was/were + verb ketiga. Jembatan dibangun, bukan membangun."],
+["English ... in many countries.","is spoken","speaks","is speaking","spoken","Passive simple present: is/am/are + verb ketiga."],
+["Change into passive: \"The chef cooks the meal.\"","The meal is cooked by the chef.","The meal cooks the chef.","The meal was cooked by the chef.","The chef is cooked by the meal.","Objek menjadi subjek. Tense tetap simple present: is cooked."],
+["The report ... by the team right now.","is being prepared","is preparing","prepares","has prepared","Passive yang sedang berlangsung: is being + verb ketiga."],
+["A: \"Has the email been sent?\"\nB: \"Yes, it ... .\"","has been sent","has sent","was send","is sending","Passive present perfect: has/have been + verb ketiga."]
+],
+[
+["Which expression is used to give an opinion?","In my opinion, online classes are effective.","Could you pass the salt?","Nice to meet you.","See you next week.","“In my opinion” adalah ungkapan untuk menyampaikan pendapat."],
+["A: \"What do you think about this design?\"\nB: \"...\"","I think it looks modern and clean.","I am thinking to go home.","Yes, I do.","It is at two o'clock.","Pertanyaan meminta pendapat, jadi jawab dengan “I think ...” disertai penilaian."],
+["Which is the most polite way to disagree?","I see your point, but I have a different view.","You're totally wrong.","That's nonsense.","Stop talking.","Akui dulu pendapat lawan bicara, baru sampaikan perbedaan."],
+["\"I couldn't agree more.\" This means the speaker ...","strongly agrees","strongly disagrees","agrees only a little","has no opinion","Artinya saya sangat setuju, sampai tidak mungkin bisa lebih setuju lagi."],
+["You want to ask a friend for an opinion. You say: \"...\"","How do you feel about our new schedule?","How do you do our schedule?","What time is our schedule?","Who made you schedule?","“How do you feel about ...?” dipakai untuk menanyakan pendapat."]
+],
+[
+["You ... wear a helmet when riding a motorcycle. It's the law.","must","might","would","could","“Must” menyatakan kewajiban yang kuat."],
+["... you help me carry this box, please?","Could","Must","Should","May","“Could you ...?” adalah permintaan tolong yang sopan."],
+["You look tired. You ... take a rest.","should","shouldn't","can't","mustn't","“Should” dipakai untuk memberi saran."],
+["Take an umbrella. It ... rain this afternoon.","might","must to","should to","ought","“Might” menyatakan kemungkinan. Modal diikuti kata kerja dasar tanpa “to”."],
+["A: \"May I leave the room?\"\nB: \"...\"","Yes, you may.","Yes, you are.","Yes, I may.","Yes, you do.","“May I ...?” meminta izin, dijawab “Yes, you may.”"]
+]
+];
+const E=[
+["Introduce yourself formally to a new team. Mention your name, your background and your strengths.","Introduce a friend or colleague to your teacher. Write a short dialogue.","Imagine you are at a job interview. Answer: \"Could you tell me about yourself?\""],
+["Describe your daily routine in at least five sentences.","What do you usually do on weekends? Explain.","Describe the habits of one person in your family."],
+["Tell us about your most memorable holiday.","What did you do yesterday from morning until night?","Describe a problem you had in the past and how you solved it."],
+["Describe what the people around you are doing right now.","You receive a phone call while you are busy. Write a short dialogue explaining what you are doing.","What are you learning or working on these days?"],
+["Write about three things you have achieved in your life.","Have you ever visited an interesting place? Tell your experience.","What have you done to improve your English?"],
+["Describe how your favorite food is made, using passive sentences.","Write three sentences about a famous place: when it was built and what it is known for.","Change into passive and explain the change: \"Someone stole my bicycle.\""],
+["What is your opinion about using mobile phones at school? Give reasons.","Do you prefer studying online or in class? Why?","Write a dialogue between two people who disagree politely about something."],
+["Give three pieces of advice to a friend who wants to be healthier, using modal verbs.","Write the rules of your school or workplace using must and mustn't.","Write a short dialogue asking for permission and asking for help politely."]
+];
+const KEY="ujian-eng-v1",$=id=>document.getElementById(id),L="ABCD";
+let S={a:{},e:{},nama:"",kelas:""};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(x){}
+const saved=window.claude?.hot?.data;if(saved&&saved.a)S=saved;
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}};
+
+// Urutan diselang-seling agar kelompok materi tidak tampak
+const mix=per=>{const r=[];for(let i=0;i<per;i++)for(let k=0;k<8;k++)r.push([(k*3+i)%8,i]);return r};
+const MC=mix(5).map(([g,i],n)=>{const q=G[g][i],o=q.slice(2,5),p=(n*3+Math.floor(n/4))%4;o.splice(p,0,q[1]);return{t:q[0],o,p,x:q[5]}});
+const ES=mix(3).map(([g,i])=>E[g][i]);
+
+function el(tag,cls,text){const d=document.createElement(tag);if(cls)d.className=cls;if(text!=null)d.textContent=text;return d}
+function draw(){
+  $("mc").textContent="";$("es").textContent="";
+  MC.forEach((q,n)=>{
+    const c=el("article","q c"+n%6);
+    c.append(el("span","num","Soal "+(n+1)),el("p","t",q.t));
+    const exp=el("div","exp");exp.setAttribute("role","status");exp.hidden=true;
+    const bs=q.o.map((o,j)=>{const b=el("button","opt");b.type="button";b.append(el("b",null,L[j]+"."),el("span",null,o));b.onclick=()=>{S.a[n]=j;save();show();score()};return b});
+    function show(){
+      const s=S.a[n];if(s==null)return;
+      bs.forEach((b,j)=>{b.disabled=true;if(j===q.p)b.classList.add("ok");else if(j===s)b.classList.add("no")});
+      exp.hidden=false;exp.textContent="";
+      exp.append(el("strong",null,s===q.p?"✅ Benar! ":"❌ Kurang tepat. Jawaban: "+L[q.p]+". "),el("div",null,"Pembahasan: "+q.x));
+    }
+    c.append(...bs,exp);show();$("mc").append(c);
+  });
+  ES.forEach((t,n)=>{
+    const c=el("article","q c"+n%6),a=el("textarea");
+    a.placeholder="Write your answer here...";a.setAttribute("aria-label","Jawaban essay "+(n+1));a.value=S.e[n]||"";
+    a.oninput=()=>{S.e[n]=a.value;save()};
+    c.append(el("span","num","Essay "+(n+1)),el("p","t",t),a);$("es").append(c);
+  });
+  for(const k of["nama","kelas"]){$(k).value=S[k];$(k).oninput=()=>{S[k]=$(k).value;save()}}
+  score();
+}
+function stat(){const k=Object.keys(S.a),r=k.filter(n=>S.a[n]===MC[n].p).length;return{d:k.length,r,v:Math.round(r/MC.length*100)}}
+function score(){
+  const s=stat();$("sDone").textContent="Terjawab "+s.d+"/40";$("sRight").textContent="Benar "+s.r;$("sScore").textContent="Nilai "+s.v;
+  $("fill").style.width=s.d/40*100+"%";
+  $("result").textContent=s.d===40?"Pilihan ganda selesai. Benar "+s.r+" dari 40, nilai "+s.v+".":"Jawab semua soal, lalu salin hasilmu dan kirim ke guru.";
+}
+$("copy").onclick=async()=>{
+  const s=stat();
+  const txt="Nama: "+S.nama+"\nKelas: "+S.kelas+"\nPilihan ganda: benar "+s.r+"/40 (terjawab "+s.d+"), nilai "+s.v+"\n\nESSAY\n"+ES.map((q,n)=>(n+1)+". "+q+"\nJawab: "+(S.e[n]||"-")).join("\n\n");
+  try{await navigator.clipboard.writeText(txt);$("msg").textContent="Jawaban tersalin. Tempel di chat atau email ke guru."}
+  catch(x){$("out").hidden=false;$("out").value=txt;$("out").select();$("msg").textContent="Salin teks di bawah ini secara manual."}
+};
+let armed=0;
+$("reset").onclick=()=>{
+  if(!armed){armed=1;$("reset").textContent="Klik lagi untuk menghapus semua jawaban";setTimeout(()=>{armed=0;$("reset").textContent="Ulangi Ujian"},4000);return}
+  armed=0;$("reset").textContent="Ulangi Ujian";S={a:{},e:{},nama:S.nama,kelas:S.kelas};save();$("out").hidden=true;$("msg").textContent="";draw();scrollTo(0,0);
+};
+draw();
+</script>
+</body>
+</html>
